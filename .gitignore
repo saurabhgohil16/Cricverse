@@ -1,0 +1,14 @@
+# Ignore database files
+*.db
+backend/data/processed/*.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Node
+node_modules/
+dist/

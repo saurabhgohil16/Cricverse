@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+sqlalchemy
+pandas
+numpy
+pydantic
+scikit-learn
+xgboost
+joblib
+alembic  
+cachetools  
+psycopg2-binary
+python-dotenv

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+*.sqlite3
+*.db
+ml/*.pkl
+# But keep the actual model we might want if we deploy the pre-trained model:
+# Wait, actually we DO want ml/model.pkl to be copied into the container since it's the pre-trained model!
+!ml/model.pkl
