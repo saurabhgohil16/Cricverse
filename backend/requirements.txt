@@ -7,9 +7,10 @@ pydantic
 scikit-learn
 xgboost
 joblib
-alembic  
-cachetools  
+alembic
+cachetools
 psycopg2-binary
 python-dotenv
 python-jose[cryptography]
 passlib[bcrypt]
+bcrypt
