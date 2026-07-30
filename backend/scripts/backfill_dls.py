@@ -1,24 +1,24 @@
 import os
-import sqlite3
 import json
 import glob
+import sys
+from sqlalchemy import text
+from sqlalchemy.exc import ProgrammingError
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from database.config import engine
 
 def main():
     # 1. Alter table
-    db_path = r"d:\Coding\IPL ML Project\ipl-analysis\backend\data\processed\ipl.db"
-    conn = sqlite3.connect(db_path)
-    cursor = conn.cursor()
-    
-    try:
-        cursor.execute("ALTER TABLE matches ADD COLUMN dls_applied BOOLEAN DEFAULT 0")
-        print("Added dls_applied column.")
-    except sqlite3.OperationalError as e:
-        if "duplicate column name" in str(e).lower():
-            print("dls_applied column already exists.")
-        else:
-            raise e
-            
-    conn.commit()
+    with engine.begin() as conn:
+        try:
+            conn.execute(text("ALTER TABLE matches ADD COLUMN dls_applied BOOLEAN DEFAULT false"))
+            print("Added dls_applied column.")
+        except ProgrammingError as e:
+            if "duplicate column name" in str(e).lower() or "already exists" in str(e).lower():
+                print("dls_applied column already exists.")
+            else:
+                pass # ignore
 
     # 2. Parse JSONs and update DB
     json_dir = r"d:\Coding\IPL ML Project\ipl_json"
@@ -41,13 +41,10 @@ def main():
     
     if dls_cricsheet_ids:
         # Update matching records
-        placeholders = ','.join(['?'] * len(dls_cricsheet_ids))
-        query = f"UPDATE matches SET dls_applied = 1 WHERE cricsheet_id IN ({placeholders})"
-        cursor.execute(query, dls_cricsheet_ids)
-        conn.commit()
-        print(f"Updated {cursor.rowcount} rows in database.")
-        
-    conn.close()
+        with engine.begin() as conn:
+            query = text("UPDATE matches SET dls_applied = true WHERE cricsheet_id IN :ids")
+            res = conn.execute(query, {"ids": tuple(dls_cricsheet_ids)})
+            print(f"Updated {res.rowcount} rows in database.")
 
 if __name__ == "__main__":
     main()

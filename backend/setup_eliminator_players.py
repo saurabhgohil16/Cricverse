@@ -1,5 +1,10 @@
-import sqlite3
+import sys
+import os
 import uuid
+from sqlalchemy import text
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from database.config import engine
 
 # Expected RR Team
 rr_players = [
@@ -15,47 +20,36 @@ srh_players = [
     "Shivang Kumar", "Eshan Malinga", "Sakib Hussain", "Praful Hinge"
 ]
 
-conn = sqlite3.connect('data/processed/ipl.db')
-cursor = conn.cursor()
+with engine.begin() as conn:
+    # Get team ids
+    rr_team_id = conn.execute(text("SELECT id FROM teams WHERE name LIKE '%Rajasthan Royals%' LIMIT 1")).scalar()
+    srh_team_id = conn.execute(text("SELECT id FROM teams WHERE name LIKE '%Sunrisers Hyderabad%' LIMIT 1")).scalar()
 
-# Get team ids
-cursor.execute("SELECT id FROM teams WHERE name LIKE '%Rajasthan Royals%' LIMIT 1")
-rr_team_id = cursor.fetchone()[0]
-
-cursor.execute("SELECT id FROM teams WHERE name LIKE '%Sunrisers Hyderabad%' LIMIT 1")
-srh_team_id = cursor.fetchone()[0]
-
-# Helper to find or create player
-def get_or_create_player(name, team_id=None):
-    if name == "Vaibhav Sooryavanshi":
-        name = "Vaibhav Suryavanshi" # Use existing DB name
+    # Helper to find or create player
+    def get_or_create_player(name, team_id=None):
+        if name == "Vaibhav Sooryavanshi":
+            name = "Vaibhav Suryavanshi" # Use existing DB name
+            
+        row = conn.execute(text("SELECT id FROM players WHERE name = :name"), {"name": name}).first()
+        if row:
+            return row[0]
         
-    cursor.execute("SELECT id FROM players WHERE name = ?", (name,))
-    row = cursor.fetchone()
-    if row:
-        return row[0]
-    
-    # Try fuzzy match
-    cursor.execute("SELECT id FROM players WHERE name LIKE ?", (f"%{name.split()[-1]}%",))
-    rows = cursor.fetchall()
-    if len(rows) == 1:
-        return rows[0][0]
-        
-    new_id = uuid.uuid4().hex
-    # Insert new player
-    cursor.execute("INSERT INTO players (id, name, registry_id) VALUES (?, ?, ?)", (new_id, name, new_id))
-    return new_id
+        # Try fuzzy match
+        rows = conn.execute(text("SELECT id FROM players WHERE name LIKE :name"), {"name": f"%{name.split()[-1]}%"}).fetchall()
+        if len(rows) == 1:
+            return rows[0][0]
+            
+        new_id = uuid.uuid4().hex
+        # Insert new player
+        conn.execute(text("INSERT INTO players (id, name, registry_id) VALUES (:id, :name, :registry_id)"), {"id": new_id, "name": name, "registry_id": new_id})
+        return new_id
 
-player_map = {}
-for p in rr_players:
-    player_map[p] = get_or_create_player(p, rr_team_id)
-for p in srh_players:
-    player_map[p] = get_or_create_player(p, srh_team_id)
-
-conn.commit()
+    player_map = {}
+    for p in rr_players:
+        player_map[p] = get_or_create_player(p, rr_team_id)
+    for p in srh_players:
+        player_map[p] = get_or_create_player(p, srh_team_id)
 
 # Dump the player map to verify
 for p, pid in player_map.items():
     print(f"{p}: {pid}")
-
-conn.close()

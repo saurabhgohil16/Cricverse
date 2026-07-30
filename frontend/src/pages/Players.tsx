@@ -27,7 +27,7 @@ export default function Players() {
   const { data, isLoading } = useQuery({
     queryKey: ['playersList', search, teamId, role, sortBy, sortOrder, page],
     queryFn: async () => {
-      let url = `/players?page=${page}&size=${size}`;
+      let url = `/api/players?page=${page}&size=${size}`;
       if (search) url += `&name=${encodeURIComponent(search)}`;
       if (teamId !== 'All') url += `&team_id=${encodeURIComponent(teamId)}`;
       if (role !== 'All Roles') url += `&role=${encodeURIComponent(role)}`;

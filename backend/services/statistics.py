@@ -334,10 +334,10 @@ class StatisticsService:
                 JOIN teams t2 ON (CASE WHEN m.team1_id = t1.id THEN m.team2_id ELSE m.team1_id END) = t2.id
             """
             
-            params = []
+            params = {}
             if season and season != 'All':
-                query += " WHERE m.season = ? "
-                params.append(season)
+                query += " WHERE m.season = :season "
+                params["season"] = season
                 
             query += """
                 GROUP BY m.id, d.inning, t1.id, t1.name, t2.name, m.season
@@ -356,11 +356,13 @@ class StatisticsService:
             FROM RankedScores
             WHERE rn = 1
             ORDER BY score DESC
-            LIMIT ?
+            LIMIT :limit
             """
-            params.append(limit)
+            params["limit"] = limit
             
-            df = pd.read_sql(query, engine, params=tuple(params))
+            from sqlalchemy import text
+            with self.db.connection() as conn:
+                df = pd.read_sql(text(query), conn, params=params)
             return df.to_dict(orient="records")
         return _get_cached(f"highest_scores_{limit}_{season}", compute)
 
@@ -384,10 +386,10 @@ class StatisticsService:
             )
             """
             
-            params = []
+            params = {}
             if season and season != 'All':
-                query += " , FilteredScores AS ( SELECT * FROM MatchScores WHERE season = ? ) "
-                params.append(season)
+                query += " , FilteredScores AS ( SELECT * FROM MatchScores WHERE season = :season ) "
+                params["season"] = season
                 source_table = "FilteredScores"
             else:
                 source_table = "MatchScores"
@@ -407,11 +409,13 @@ class StatisticsService:
             FROM RankedScores
             WHERE rn = 1
             ORDER BY score ASC
-            LIMIT ?
+            LIMIT :limit
             """
-            params.append(limit)
+            params["limit"] = limit
             
-            df = pd.read_sql(query, engine, params=tuple(params))
+            from sqlalchemy import text
+            with self.db.connection() as conn:
+                df = pd.read_sql(text(query), conn, params=params)
             return df.to_dict(orient="records")
         return _get_cached(f"lowest_scores_{limit}_{season}", compute)
 
@@ -537,15 +541,17 @@ class StatisticsService:
             # For simplicity, we approximate "Home" if venue city string is found in Team name.
             query = """
             SELECT t.name as team,
-                   SUM(CASE WHEN instr(LOWER(t.name), LOWER(v.city)) > 0 THEN 1 ELSE 0 END) as home_wins,
-                   SUM(CASE WHEN instr(LOWER(t.name), LOWER(v.city)) = 0 THEN 1 ELSE 0 END) as away_wins
+                   SUM(CASE WHEN strpos(LOWER(t.name), LOWER(v.city)) > 0 THEN 1 ELSE 0 END) as home_wins,
+                   SUM(CASE WHEN strpos(LOWER(t.name), LOWER(v.city)) = 0 THEN 1 ELSE 0 END) as away_wins
             FROM matches m
             JOIN teams t ON m.winner_id = t.id
             JOIN venues v ON m.venue_id = v.id
             WHERE v.city IS NOT NULL
             GROUP BY t.id, t.name
             """
-            df = pd.read_sql(query, engine)
+            from sqlalchemy import text
+            with self.db.connection() as conn:
+                df = pd.read_sql(text(query), conn)
             return df.to_dict(orient="records")
         return _get_cached("home_vs_away", compute)
 
@@ -563,7 +569,9 @@ class StatisticsService:
             ) as finals ON m.season = finals.season AND m.date = finals.max_date
             ORDER BY m.season DESC
             """
-            df = pd.read_sql(query, engine)
+            from sqlalchemy import text
+            with self.db.connection() as conn:
+                df = pd.read_sql(text(query), conn)
             return df.to_dict(orient="records")
         return _get_cached("season_champions", compute)
 

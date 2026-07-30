@@ -1,15 +1,16 @@
-import sqlite3
+import sys
+import os
 import pandas as pd
 import uuid
-import sys
 import random
+from sqlalchemy import text
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from database.config import engine
 
 match_id = '9182ed95bc1d4f45920681ff32953688'
-conn = sqlite3.connect('data/processed/ipl.db')
-cursor = conn.cursor()
-
-cursor.execute("DELETE FROM deliveries WHERE match_id=?", (match_id,))
-conn.commit()
+with engine.begin() as conn:
+    conn.execute(text("DELETE FROM deliveries WHERE match_id=:match_id"), {"match_id": match_id})
 
 rr_id = "aedfa09919f4482c8890e364cc79e54f"
 srh_id = "230f250719ea4a5389f00240e5b52f39"
@@ -395,23 +396,31 @@ rr_bowlers_req = {
 print("Solving Inning 2...")
 solve_innings(2, srh_batters, fow_srh, extras_srh_flat, rr_bowlers_req)
 
-for d in db_deliveries:
-    cursor.execute('''
-        INSERT INTO deliveries (
-            id, match_id, inning, batting_team_id, bowling_team_id,
-            over, ball, batter_id, bowler_id, non_striker_id,
-            batter_runs, extra_runs, total_runs, is_wides, is_noballs,
-            is_byes, is_legbyes, is_penalty, is_wicket, player_dismissed_id,
-            dismissal_kind, fielder_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ''', (
-        d['id'], d['match_id'], d['inning'], d['batting_team_id'], d['bowling_team_id'],
-        d['over'], d['ball'], d['batter_id'], d['bowler_id'], d['non_striker_id'],
-        d['batter_runs'], d['extra_runs'], d['total_runs'], d['is_wides'], d['is_noballs'],
-        d['is_byes'], d['is_legbyes'], d['is_penalty'], d['is_wicket'], d['player_dismissed_id'],
-        d['dismissal_kind'], d['fielder_id']
-    ))
+    for d in db_deliveries:
+        conn.execute(text('''
+            INSERT INTO deliveries (
+                id, match_id, inning, batting_team_id, bowling_team_id,
+                over, ball, batter_id, bowler_id, non_striker_id,
+                batter_runs, extra_runs, total_runs, is_wides, is_noballs,
+                is_byes, is_legbyes, is_penalty, is_wicket, player_dismissed_id,
+                dismissal_kind, fielder_id
+            ) VALUES (
+                :id, :match_id, :inning, :batting_team_id, :bowling_team_id,
+                :over, :ball, :batter_id, :bowler_id, :non_striker_id,
+                :batter_runs, :extra_runs, :total_runs, :is_wides, :is_noballs,
+                :is_byes, :is_legbyes, :is_penalty, :is_wicket, :player_dismissed_id,
+                :dismissal_kind, :fielder_id
+            )
+        '''), {
+            "id": d['id'], "match_id": d['match_id'], "inning": d['inning'], 
+            "batting_team_id": d['batting_team_id'], "bowling_team_id": d['bowling_team_id'],
+            "over": d['over'], "ball": d['ball'], "batter_id": d['batter_id'], 
+            "bowler_id": d['bowler_id'], "non_striker_id": d['non_striker_id'],
+            "batter_runs": d['batter_runs'], "extra_runs": d['extra_runs'], 
+            "total_runs": d['total_runs'], "is_wides": d['is_wides'], "is_noballs": d['is_noballs'],
+            "is_byes": d['is_byes'], "is_legbyes": d['is_legbyes'], "is_penalty": d['is_penalty'], 
+            "is_wicket": d['is_wicket'], "player_dismissed_id": d['player_dismissed_id'],
+            "dismissal_kind": d['dismissal_kind'], "fielder_id": d['fielder_id']
+        })
 
-conn.commit()
-print("Perfect scorecard generated successfully!")
-conn.close()
+    print("Perfect scorecard generated successfully!")
