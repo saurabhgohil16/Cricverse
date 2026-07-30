@@ -4,6 +4,7 @@ sqlalchemy
 pandas
 numpy
 pydantic
+email-validator
 scikit-learn
 xgboost
 joblib
