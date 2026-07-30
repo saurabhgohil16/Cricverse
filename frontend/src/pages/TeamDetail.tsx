@@ -19,26 +19,26 @@ export default function TeamDetail() {
   // Fetch Team Info
   const { data: team } = useQuery({
     queryKey: ['team', id],
-    queryFn: async () => (await api.get(`/teams/${id}`)).data
+    queryFn: async () => (await api.get(`/api/teams/${id}`)).data
   });
 
   // Fetch Analysis
   const { data: analysis, isLoading: analysisLoading } = useQuery({
     queryKey: ['teamAnalysis', id, season, venue],
-    queryFn: async () => (await api.get(`/teams/${id}/analysis?season=${season}&venue_id=${venue}`)).data,
+    queryFn: async () => (await api.get(`/api/teams/${id}/analysis?season=${season}&venue_id=${venue}`)).data,
     enabled: !!id
   });
 
   // Fetch Seasons for filter
   const { data: seasons } = useQuery({
     queryKey: ['seasons'],
-    queryFn: async () => (await api.get('/seasons')).data
+    queryFn: async () => (await api.get('/api/seasons')).data
   });
 
   // Fetch Venues where this team has played
   const { data: venues } = useQuery({
     queryKey: ['teamVenues', id],
-    queryFn: async () => (await api.get(`/teams/${id}/venues`)).data,
+    queryFn: async () => (await api.get(`/api/teams/${id}/venues`)).data,
     enabled: !!id
   });
 

@@ -28,7 +28,7 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await api.post('/auth/login', { full_name: fullName, email });
+      const res = await api.post('/api/auth/login', { full_name: fullName, email });
       login(res.data.access_token);
       toast.success('Successfully logged in!');
       navigate(from, { replace: true });

@@ -13,7 +13,7 @@ export default function Venues() {
   const { data, isLoading } = useQuery({
     queryKey: ['venuesList', search, page],
     queryFn: async () => {
-      const res = await api.get(`/venues?page=${page}&size=${size}${search ? `&name=${search}` : ''}`);
+      const res = await api.get(`/api/venues?page=${page}&size=${size}${search ? `&name=${search}` : ''}`);
       return res.data;
     }
   });

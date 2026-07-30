@@ -81,7 +81,7 @@ export function Navbar() {
     setIsLoading(true);
     setShowDropdown(true);
 
-    api.get(`/search?q=${encodeURIComponent(debouncedQuery)}`)
+    api.get(`/api/search?q=${encodeURIComponent(debouncedQuery)}`)
       .then(res => {
         if (isMounted) {
           setResults(res.data.results);

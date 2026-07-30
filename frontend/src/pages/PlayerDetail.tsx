@@ -21,7 +21,7 @@ export default function PlayerDetail() {
   // Fetch Player Info
   const { data: player } = useQuery({
     queryKey: ['player', id],
-    queryFn: async () => (await api.get(`/players/${id}`)).data
+    queryFn: async () => (await api.get(`/api/players/${id}`)).data
   });
 
   useEffect(() => {
@@ -37,14 +37,14 @@ export default function PlayerDetail() {
   // Fetch Analysis
   const { data: analysis, isLoading: analysisLoading } = useQuery({
     queryKey: ['playerAnalysis', id, season],
-    queryFn: async () => (await api.get(`/players/${id}/analysis?season=${season}`)).data,
+    queryFn: async () => (await api.get(`/api/players/${id}/analysis?season=${season}`)).data,
     enabled: !!id
   });
 
   // Fetch Seasons for filter
   const { data: seasons } = useQuery({
     queryKey: ['seasons'],
-    queryFn: async () => (await api.get('/seasons')).data
+    queryFn: async () => (await api.get('/api/seasons')).data
   });
 
   const getBattingChartData = () => {

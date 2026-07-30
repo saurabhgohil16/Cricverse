@@ -10,7 +10,7 @@ export default function Teams() {
     queryKey: ['teamsList'],
     queryFn: async () => {
       // Fetch teams without pagination for simple grid (or a large size)
-      const res = await api.get('/teams?size=50');
+      const res = await api.get('/api/teams?size=50');
       return res.data.items;
     }
   });

@@ -30,8 +30,8 @@ export default function AdminDashboard() {
   const fetchData = async () => {
     try {
       const [statsRes, usersRes] = await Promise.all([
-        api.get('/admin/stats'),
-        api.get(`/admin/users?search=${search}&sort_by=${sortBy}&page=${page}&limit=${limit}`)
+        api.get('/api/admin/stats'),
+        api.get(`/api/admin/users?search=${search}&sort_by=${sortBy}&page=${page}&limit=${limit}`)
       ]);
       setStats(statsRes.data);
       setUsers(usersRes.data.users);
@@ -49,7 +49,7 @@ export default function AdminDashboard() {
 
   const toggleBlock = async (userId: string) => {
     try {
-      await api.post(`/admin/users/${userId}/block`);
+      await api.post(`/api/admin/users/${userId}/block`);
       toast.success('User status updated');
       fetchData();
     } catch (err: any) {
@@ -60,7 +60,7 @@ export default function AdminDashboard() {
   const deleteUser = async (userId: string) => {
     if (!window.confirm('Are you sure you want to delete this user?')) return;
     try {
-      await api.delete(`/admin/users/${userId}`);
+      await api.delete(`/api/admin/users/${userId}`);
       toast.success('User deleted successfully');
       fetchData();
     } catch (err: any) {

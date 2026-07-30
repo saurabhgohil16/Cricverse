@@ -19,7 +19,7 @@ export default function Players() {
   const { data: teamsData } = useQuery({
     queryKey: ['teamsListAll'],
     queryFn: async () => {
-      const res = await api.get('/teams?size=100');
+      const res = await api.get('/api/teams?size=100');
       return res.data.items;
     }
   });

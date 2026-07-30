@@ -99,8 +99,8 @@ export default function Prediction() {
     const fetchMetadata = async () => {
       try {
         const [teamsRes, venuesRes] = await Promise.all([
-          api.get('/teams?size=100'),
-          api.get('/venues?size=100')
+          api.get('/api/teams?size=100'),
+          api.get('/api/venues?size=100')
         ]);
         setTeams(teamsRes.data.items || []);
         setVenues(venuesRes.data.items || []);
@@ -155,7 +155,7 @@ export default function Prediction() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.post('/predict', formData);
+      const res = await api.post('/api/predict', formData);
       setResult(res.data);
     } catch (err: any) {
       setError(err.response?.data?.detail || "An error occurred during prediction.");

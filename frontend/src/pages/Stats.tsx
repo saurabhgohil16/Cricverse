@@ -17,60 +17,60 @@ export default function Stats() {
   // Fetch Seasons
   const { data: seasons } = useQuery({
     queryKey: ['seasons'],
-    queryFn: async () => (await api.get('/seasons')).data
+    queryFn: async () => (await api.get('/api/seasons')).data
   });
 
   // Queries
   const { data: topScorers, isLoading: scorersLoading } = useQuery({
     queryKey: ['topScorers', season],
-    queryFn: async () => (await api.get(`/stats/players/top-scorers?limit=10${season !== 'All' ? `&season=${season}` : ''}`)).data
+    queryFn: async () => (await api.get(`/api/stats/players/top-scorers?limit=10${season !== 'All' ? `&season=${season}` : ''}`)).data
   });
 
   const { data: topWickets, isLoading: wicketsLoading } = useQuery({
     queryKey: ['topWickets', season],
-    queryFn: async () => (await api.get(`/stats/players/top-wicket-takers?limit=10${season !== 'All' ? `&season=${season}` : ''}`)).data
+    queryFn: async () => (await api.get(`/api/stats/players/top-wicket-takers?limit=10${season !== 'All' ? `&season=${season}` : ''}`)).data
   });
 
   const { data: mostSixes, isLoading: sixesLoading } = useQuery({
     queryKey: ['mostSixes', season],
-    queryFn: async () => (await api.get(`/stats/players/most-sixes${season !== 'All' ? `?season=${season}` : ''}`)).data
+    queryFn: async () => (await api.get(`/api/stats/players/most-sixes${season !== 'All' ? `?season=${season}` : ''}`)).data
   });
 
   const { data: mostDotBalls, isLoading: dotsLoading } = useQuery({
     queryKey: ['mostDotBalls', season],
-    queryFn: async () => (await api.get(`/stats/players/most-dot-balls${season !== 'All' ? `?season=${season}` : ''}`)).data
+    queryFn: async () => (await api.get(`/api/stats/players/most-dot-balls${season !== 'All' ? `?season=${season}` : ''}`)).data
   });
 
   const { data: mostFours, isLoading: foursLoading } = useQuery({
     queryKey: ['mostFours', season],
-    queryFn: async () => (await api.get(`/stats/players/most-fours${season !== 'All' ? `?season=${season}` : ''}`)).data
+    queryFn: async () => (await api.get(`/api/stats/players/most-fours${season !== 'All' ? `?season=${season}` : ''}`)).data
   });
 
   const { data: lowestEconomy, isLoading: ecoLoading } = useQuery({
     queryKey: ['lowestEconomy', season],
-    queryFn: async () => (await api.get(`/stats/players/lowest-economy${season !== 'All' ? `?season=${season}` : ''}`)).data
+    queryFn: async () => (await api.get(`/api/stats/players/lowest-economy${season !== 'All' ? `?season=${season}` : ''}`)).data
   });
 
   // Removed successfulTeams query as it was replaced by mostTrophiesData
 
   const { data: powerplay, isLoading: ppLoading } = useQuery({
     queryKey: ['powerplay', season],
-    queryFn: async () => (await api.get(`/stats/analysis/powerplay${season !== 'All' ? `?season=${season}` : ''}`)).data
+    queryFn: async () => (await api.get(`/api/stats/analysis/powerplay${season !== 'All' ? `?season=${season}` : ''}`)).data
   });
 
   const { data: deathOvers, isLoading: deathLoading } = useQuery({
     queryKey: ['deathOvers', season],
-    queryFn: async () => (await api.get(`/stats/analysis/death-overs${season !== 'All' ? `?season=${season}` : ''}`)).data
+    queryFn: async () => (await api.get(`/api/stats/analysis/death-overs${season !== 'All' ? `?season=${season}` : ''}`)).data
   });
 
   const { data: runRates, isLoading: rrLoading } = useQuery({
     queryKey: ['runRates', season],
-    queryFn: async () => (await api.get(`/stats/analysis/run-rate${season !== 'All' ? `?season=${season}` : ''}`)).data
+    queryFn: async () => (await api.get(`/api/stats/analysis/run-rate${season !== 'All' ? `?season=${season}` : ''}`)).data
   });
 
   const { data: champions, isLoading: champLoading } = useQuery({
     queryKey: ['champions'],
-    queryFn: async () => (await api.get(`/stats/seasons/champions`)).data
+    queryFn: async () => (await api.get(`/api/stats/seasons/champions`)).data
   });
 
   const mostTrophiesData = useMemo(() => {

@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fetchUser = async () => {
     try {
       // In interceptors we attach Bearer token
-      const res = await api.get('/auth/me');
+      const res = await api.get('/api/auth/me');
       setUser(res.data);
     } catch (error) {
       console.error('Failed to fetch user:', error);
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = async (fullName: string) => {
     try {
-      const res = await api.put('/auth/me', { full_name: fullName });
+      const res = await api.put('/api/auth/me', { full_name: fullName });
       setUser(res.data);
     } catch (error) {
       console.error('Failed to update profile:', error);

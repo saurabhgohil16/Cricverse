@@ -22,25 +22,25 @@ export default function MatchDetail() {
 
   const { data: summary } = useQuery({
     queryKey: ['matchSummary', id],
-    queryFn: async () => (await api.get(`/matches/${id}`)).data,
+    queryFn: async () => (await api.get(`/api/matches/${id}`)).data,
     enabled: !!id
   });
 
   const { data: scorecard, isLoading: scoreLoading } = useQuery({
     queryKey: ['matchScorecard', id],
-    queryFn: async () => (await api.get(`/matches/${id}/scorecard`)).data,
+    queryFn: async () => (await api.get(`/api/matches/${id}/scorecard`)).data,
     enabled: !!id
   });
 
   const { data: timeline, isLoading: timeLoading } = useQuery({
     queryKey: ['matchTimeline', id],
-    queryFn: async () => (await api.get(`/matches/${id}/timeline`)).data,
+    queryFn: async () => (await api.get(`/api/matches/${id}/timeline`)).data,
     enabled: !!id
   });
 
   const { data: pastMatchups } = useQuery({
     queryKey: ['matchPastMatchups', id],
-    queryFn: async () => (await api.get(`/matches/${id}/past-matchups`)).data,
+    queryFn: async () => (await api.get(`/api/matches/${id}/past-matchups`)).data,
     enabled: !!id
   });
 

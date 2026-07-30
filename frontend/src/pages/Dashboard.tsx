@@ -18,7 +18,7 @@ export default function Dashboard() {
   // Fetch Seasons for Filter
   const { data: seasons } = useQuery({
     queryKey: ['seasons'],
-    queryFn: async () => (await api.get('/seasons')).data
+    queryFn: async () => (await api.get('/api/seasons')).data
   });
 
   // Queries
@@ -26,32 +26,32 @@ export default function Dashboard() {
 
   const { data: summary, isLoading: sumLoading } = useQuery({
     queryKey: ['dashboardSummary', selectedSeason],
-    queryFn: async () => (await api.get(`/dashboard${getParam()}`)).data
+    queryFn: async () => (await api.get(`/api/dashboard${getParam()}`)).data
   });
 
   const { data: teams, isLoading: teamsLoading } = useQuery({
     queryKey: ['successfulTeams', selectedSeason],
-    queryFn: async () => (await api.get(`/stats/teams/successful${getParam()}`)).data
+    queryFn: async () => (await api.get(`/api/stats/teams/successful${getParam()}`)).data
   });
 
   const { data: orangeCap, isLoading: orangeLoading } = useQuery({
     queryKey: ['orangeCap', selectedSeason],
-    queryFn: async () => (await api.get(`/stats/players/orange-cap${getParam()}`)).data
+    queryFn: async () => (await api.get(`/api/stats/players/orange-cap${getParam()}`)).data
   });
 
   const { data: purpleCap, isLoading: purpleLoading } = useQuery({
     queryKey: ['purpleCap', selectedSeason],
-    queryFn: async () => (await api.get(`/stats/players/purple-cap${getParam()}`)).data
+    queryFn: async () => (await api.get(`/api/stats/players/purple-cap${getParam()}`)).data
   });
 
   const { data: highestScores, isLoading: highestLoading } = useQuery({
     queryKey: ['highestScores', selectedSeason],
-    queryFn: async () => (await api.get(`/stats/teams/highest-scores${getParam()}`)).data
+    queryFn: async () => (await api.get(`/api/stats/teams/highest-scores${getParam()}`)).data
   });
 
   const { data: lowestScores, isLoading: lowestLoading } = useQuery({
     queryKey: ['lowestScores', selectedSeason],
-    queryFn: async () => (await api.get(`/stats/teams/lowest-scores${getParam()}`)).data
+    queryFn: async () => (await api.get(`/api/stats/teams/lowest-scores${getParam()}`)).data
   });
 
   // Prepare Powerplay vs Death data (Merging for Area Chart)
@@ -59,7 +59,7 @@ export default function Dashboard() {
   // Let's use run rate analysis for line chart
   const { data: runRate, isLoading: rrLoading } = useQuery({
     queryKey: ['runRate', selectedSeason],
-    queryFn: async () => (await api.get(`/stats/analysis/run-rate${getParam()}`)).data
+    queryFn: async () => (await api.get(`/api/stats/analysis/run-rate${getParam()}`)).data
   });
 
 

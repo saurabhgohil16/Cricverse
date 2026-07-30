@@ -51,7 +51,7 @@ export default function Matches() {
     if (team !== 'All') params.append('team', team);
     if (matchType !== 'All') params.append('match_type', matchType);
 
-    api.get(`/matches?${params.toString()}`)
+    api.get(`/api/matches?${params.toString()}`)
       .then(res => {
         if (isMounted) {
           setMatches(res.data.items);

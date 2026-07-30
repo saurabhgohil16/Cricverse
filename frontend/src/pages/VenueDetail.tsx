@@ -17,20 +17,20 @@ export default function VenueDetail() {
   // Fetch Venue Info
   const { data: venue } = useQuery({
     queryKey: ['venue', id],
-    queryFn: async () => (await api.get(`/venues/${id}`)).data
+    queryFn: async () => (await api.get(`/api/venues/${id}`)).data
   });
 
   // Fetch Analysis
   const { data: analysis, isLoading: analysisLoading } = useQuery({
     queryKey: ['venueAnalysis', id, season],
-    queryFn: async () => (await api.get(`/venues/${id}/analysis?season=${season}`)).data,
+    queryFn: async () => (await api.get(`/api/venues/${id}/analysis?season=${season}`)).data,
     enabled: !!id
   });
 
   // Fetch Seasons for filter
   const { data: seasons } = useQuery({
     queryKey: ['seasons'],
-    queryFn: async () => (await api.get('/seasons')).data
+    queryFn: async () => (await api.get('/api/seasons')).data
   });
 
   if (!venue) return null;
