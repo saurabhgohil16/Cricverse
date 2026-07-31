@@ -1,4 +1,4 @@
-import { Search, Menu, Shield, User, MapPin, Loader2, X, ArrowLeft } from 'lucide-react';
+import { Search, Menu, Shield, User, MapPin, Loader2, X, ArrowLeft, Home, Users, BarChart2, Target, History } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -9,6 +9,17 @@ import { useAuth } from '../context/AuthContext';
 import { LogOut, Settings as SettingsIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 
+
+const navItems = [
+  { path: '/dashboard', label: 'Dashboard', icon: Home },
+  { path: '/matches', label: 'Match History', icon: History },
+  { path: '/predict', label: 'Predictor', icon: Target },
+  { path: '/teams', label: 'Teams', icon: Users },
+  { path: '/players', label: 'Players', icon: User },
+  { path: '/venues', label: 'Venues', icon: MapPin },
+  { path: '/stats', label: 'Statistics', icon: BarChart2 },
+];
+
 export function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -18,6 +29,7 @@ export function Navbar() {
   const [showDropdown, setShowDropdown] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [editName, setEditName] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const navigate = useNavigate();
@@ -152,7 +164,7 @@ export function Navbar() {
               <ArrowLeft className="w-5 h-5" />
             </button>
           )}
-          <button className="md:hidden p-2 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/50 dark:hover:bg-emerald-900/30 rounded-full transition-colors">
+          <button onClick={() => setShowMobileMenu(true)} className="md:hidden p-2 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/50 dark:hover:bg-emerald-900/30 rounded-full transition-colors">
             <Menu className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
@@ -302,6 +314,102 @@ export function Navbar() {
           </AnimatePresence>
         </div>
       </div>
+
+      <AnimatePresence>
+        {showMobileMenu && (
+          <div className="fixed inset-0 z-[100] md:hidden">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowMobileMenu(false)}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+            {/* Menu Panel */}
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="absolute top-0 left-0 bottom-0 w-[80%] max-w-[300px] bg-white dark:bg-slate-900 shadow-2xl flex flex-col"
+            >
+              <div className="p-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <img src="/assets/Web logo.png" alt="Cricverse Logo" className="w-8 h-8 object-cover rounded-full shadow-sm" />
+                  <span className="font-bold text-lg text-slate-800 dark:text-slate-100">Cricverse</span>
+                </div>
+                <button onClick={() => setShowMobileMenu(false)} className="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+              
+              <div className="p-4 border-b border-slate-200 dark:border-slate-800 relative z-50">
+                <div className="relative group">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onFocus={() => { if (searchQuery.length >= 2) setShowDropdown(true); }}
+                    className="w-full bg-slate-100 dark:bg-slate-800 border-none rounded-full pl-9 pr-8 py-2 text-sm focus:ring-2 focus:ring-emerald-500 dark:text-white"
+                  />
+                  {searchQuery && (
+                    <button 
+                      onClick={() => { setSearchQuery(''); setShowDropdown(false); }}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+                {showDropdown && (
+                  <div className="absolute top-full left-4 right-4 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden max-h-60 flex flex-col z-[110]">
+                    <div className="overflow-y-auto p-2 custom-scrollbar">
+                      {isLoading ? (
+                        <div className="flex justify-center p-4"><Loader2 className="w-5 h-5 animate-spin" /></div>
+                      ) : results.length > 0 ? (
+                        <div className="flex flex-col gap-1">
+                          {results.map((item, idx) => (
+                            <button key={idx} onClick={() => { handleSelect(item); setShowMobileMenu(false); }} className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 text-left w-full">
+                              <div className="p-1.5 rounded-md bg-slate-100 dark:bg-slate-600">{getIcon(item.type)}</div>
+                              <div>
+                                <div className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{item.name}</div>
+                                {item.detail && <div className="text-xs text-slate-500">{item.type === 'player' && item.detail !== 'Unknown Team' ? getTeamShortId(item.detail).toUpperCase() : item.detail}</div>}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="p-4 text-center text-sm text-slate-500">No results found</div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <nav className="p-4 space-y-2 overflow-y-auto custom-scrollbar flex-1 relative z-10">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setShowMobileMenu(false)}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-medium text-sm ${
+                      location.pathname.startsWith(item.path)
+                        ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <item.icon className="w-5 h-5" />
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </motion.header>
     {/* Settings Modal - Portaled to document.body to avoid transform/fixed positioning conflicts */}
     {typeof document !== 'undefined' && createPortal(

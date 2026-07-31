@@ -54,7 +54,7 @@ export default function Landing() {
 
       {/* Right Animation Wrapper - Positioned partially off-screen */}
       <motion.div 
-        className="absolute top-1/2 -translate-y-1/2 right-0 translate-x-[30%] pointer-events-none opacity-40 lg:opacity-100 hidden md:block"
+        className="absolute top-1/2 -translate-y-1/2 right-0 translate-x-[50%] md:translate-x-[30%] pointer-events-none opacity-15 sm:opacity-30 md:opacity-40 lg:opacity-100 scale-[0.6] sm:scale-75 md:scale-100 -z-10"
       >
         <RotatingLogoWheel />
       </motion.div>
