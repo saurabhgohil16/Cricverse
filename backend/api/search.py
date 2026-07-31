@@ -25,7 +25,7 @@ def global_search(
     if players:
         import uuid
         from sqlalchemy import text
-        player_ids_str = ", ".join([f"'{p.id.hex}'" for p in players])
+        player_ids_str = ", ".join([f"'{str(p.id)}'" for p in players])
         
         raw_sql = text(f"""
             WITH LastMatches AS (
@@ -51,7 +51,7 @@ def global_search(
         """)
         
         result = db.execute(raw_sql)
-        team_map = {uuid.UUID(row[0]): row[1] for row in result}
+        team_map = {str(row[0]): row[1] for row in result}
         
         for player in players:
             team_name = team_map.get(player.id, "Unknown Team")

@@ -193,6 +193,11 @@ def list_matches(
                         df.at[idx, 'team1_runs'] = in2['runs'].values[0]
                         df.at[idx, 'team1_wickets'] = in2['wickets'].values[0]
         
+    import uuid
+    for col in df.columns:
+        if df[col].dtype == 'object':
+            df[col] = df[col].apply(lambda x: str(x) if isinstance(x, uuid.UUID) else x)
+            
     return {
         "items": json.loads(df.to_json(orient="records", date_format="iso")),
         "total": int(total),
@@ -235,7 +240,7 @@ def get_match_summary(match_id: UUID, db: Session = Depends(get_db)):
     """
     
     with db.connection() as conn:
-        df = pd.read_sql(text(query), conn, params={"match_id": match_id.hex})
+        df = pd.read_sql(text(query), conn, params={"match_id": str(match_id)})
         
     if df.empty:
         raise HTTPException(status_code=404, detail="Match not found")
@@ -296,9 +301,9 @@ def get_match_scorecard(match_id: UUID, db: Session = Depends(get_db)):
     """
     
     with db.connection() as conn:
-        bat_df = pd.read_sql(text(batting_query), conn, params={"match_id": match_id.hex})
-        bowl_df = pd.read_sql(text(bowling_query), conn, params={"match_id": match_id.hex})
-        extra_df = pd.read_sql(text(extra_query), conn, params={"match_id": match_id.hex})
+        bat_df = pd.read_sql(text(batting_query), conn, params={"match_id": str(match_id)})
+        bowl_df = pd.read_sql(text(bowling_query), conn, params={"match_id": str(match_id)})
+        extra_df = pd.read_sql(text(extra_query), conn, params={"match_id": str(match_id)})
         
     # Process Data
     batting_card = {1: [], 2: []}
@@ -393,7 +398,7 @@ def get_match_timeline(match_id: UUID, db: Session = Depends(get_db)):
     """
     
     with db.connection() as conn:
-        df = pd.read_sql(text(query), conn, params={"match_id": match_id.hex})
+        df = pd.read_sql(text(query), conn, params={"match_id": str(match_id)})
         
     timeline = {1: [], 2: []}
     cumulative = {1: 0, 2: 0}
@@ -455,7 +460,13 @@ def get_past_matchups(match_id: UUID, db: Session = Depends(get_db)):
     """
 
     with db.connection() as conn:
-        df = pd.read_sql(text(query), conn, params={"match_id": match_id.hex})
+        df = pd.read_sql(text(query), conn, params={"match_id": str(match_id)})
         
     df['date'] = df['date'].astype(str)
-    return json.loads(df.where(pd.notnull(df), None).to_json(orient="records", date_format="iso"))
+    
+    import uuid
+    for col in df.columns:
+        if df[col].dtype == 'object':
+            df[col] = df[col].apply(lambda x: str(x) if isinstance(x, uuid.UUID) else x)
+            
+    return json.loads(df.to_json(orient="records", date_format="iso"))

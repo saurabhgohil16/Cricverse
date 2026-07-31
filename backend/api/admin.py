@@ -54,7 +54,7 @@ def get_users(
         "page": page,
         "limit": limit,
         "users": [{
-            "id": u.id.hex,
+            "id": str(u.id),
             "full_name": u.full_name,
             "email": u.email,
             "role": u.role,

@@ -85,7 +85,7 @@ def login(user_in: UserLogin, request: Request, db: Session = Depends(get_db)):
 @router.get("/me")
 def get_me(current_user: User = Depends(get_current_user)):
     return {
-        "id": current_user.id.hex,
+        "id": str(current_user.id),
         "full_name": current_user.full_name,
         "email": current_user.email,
         "role": current_user.role
@@ -97,7 +97,7 @@ def update_me(user_in: UserUpdate, db: Session = Depends(get_db), current_user: 
     db.commit()
     db.refresh(current_user)
     return {
-        "id": current_user.id.hex,
+        "id": str(current_user.id),
         "full_name": current_user.full_name,
         "email": current_user.email,
         "role": current_user.role

@@ -117,7 +117,7 @@ def get_players(
     for row in items:
         # Depending on sqlalchemy version and query, row elements can be accessed by index
         response_items.append({
-            "id": uuid.UUID(row[0]),
+            "id": str(row[0]),
             "name": row[1],
             "registry_id": row[2],
             "team": None,
@@ -170,7 +170,7 @@ def get_player(player_id: UUID, db: Session = Depends(get_db)):
             (SELECT balls_bowled FROM Bowling) as balls_bowled,
             (SELECT balls_faced FROM Batting) as balls_faced
     """)
-    result = db.execute(raw_sql, {"player_id": player_id.hex}).first()
+    result = db.execute(raw_sql, {"player_id": str(player_id)}).first()
     
     team_name = result[0] if result else None
     runs = result[1] or 0 if result else 0
@@ -207,7 +207,7 @@ def get_player(player_id: UUID, db: Session = Depends(get_db)):
         GROUP BY t.name
         ORDER BY last_season DESC
     """)
-    past_teams_result = db.execute(past_teams_sql, {"player_id": player_id.hex}).fetchall()
+    past_teams_result = db.execute(past_teams_sql, {"player_id": str(player_id)}).fetchall()
     past_teams = [
         {
             "team": row[0],
