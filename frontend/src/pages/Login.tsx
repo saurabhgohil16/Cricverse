@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, User, Loader2 } from 'lucide-react';
+import { Mail, User } from 'lucide-react';
+import { CricketLoader } from '../components/ui/CricketLoader';
 import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
-import { StarsBackground } from '../components/animations/StarsBackground';
+import { RotatingLogoWheel } from '../components/animations/RotatingLogoWheel';
 
 export default function Login() {
   const [fullName, setFullName] = useState('');
@@ -41,14 +42,22 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#0a192f] font-sans selection:bg-emerald-500/30">
-      <StarsBackground />
+      
+      {/* Premium Blurred Background with Logo Animation */}
+      <div className="fixed inset-0 z-0 flex items-center justify-center pointer-events-none overflow-hidden">
+        <div className="absolute inset-0 bg-[#0a192f]/60 z-10 backdrop-blur-[12px]"></div>
+        <div className="opacity-40 scale-150 sm:scale-[2] md:scale-125 lg:scale-150 animate-[spin_120s_linear_infinite]">
+          <RotatingLogoWheel />
+        </div>
+      </div>
+      
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md p-8 relative z-10"
       >
-        <div className="backdrop-blur-xl bg-slate-900/50 border border-slate-700/50 rounded-2xl shadow-2xl p-8">
+        <div className="backdrop-blur-xl bg-slate-900/60 border border-slate-700/50 shadow-[0_8px_32px_rgba(0,0,0,0.5)] rounded-2xl p-8">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Welcome</h1>
             <p className="text-slate-400">Log in to IPL Analytics</p>
@@ -94,7 +103,7 @@ export default function Login() {
               disabled={loading}
               className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 focus:ring-offset-slate-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed mt-4"
             >
-              {loading ? <Loader2 className="animate-spin h-5 w-5" /> : 'Continue'}
+              {loading ? <CricketLoader size="sm" /> : 'Continue'}
             </button>
           </form>
         </div>

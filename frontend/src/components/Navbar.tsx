@@ -1,4 +1,5 @@
-import { Search, Menu, Shield, User, MapPin, Loader2, X, ArrowLeft, Home, Users, BarChart2, Target, History } from 'lucide-react';
+import { Search, Menu, Shield, User, MapPin, X, ArrowLeft, Home, Users, BarChart2, Target, History } from 'lucide-react';
+import { CricketLoader } from './ui/CricketLoader';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -207,7 +208,7 @@ export function Navbar() {
                   <div className="overflow-y-auto p-2 custom-scrollbar">
                     {isLoading ? (
                       <div className="flex items-center justify-center py-8 text-slate-500">
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <CricketLoader size="sm" />
                       </div>
                     ) : results.length > 0 ? (
                       <div className="flex flex-col gap-1">
@@ -372,7 +373,7 @@ export function Navbar() {
                   <div className="absolute top-full left-4 right-4 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden max-h-60 flex flex-col z-[110]">
                     <div className="overflow-y-auto p-2 custom-scrollbar">
                       {isLoading ? (
-                        <div className="flex justify-center p-4"><Loader2 className="w-5 h-5 animate-spin" /></div>
+                        <div className="flex justify-center p-4"><CricketLoader size="sm" /></div>
                       ) : results.length > 0 ? (
                         <div className="flex flex-col gap-1">
                           {results.map((item, idx) => (
@@ -467,7 +468,7 @@ export function Navbar() {
                     disabled={isUpdating}
                     className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-colors disabled:opacity-50 flex items-center"
                   >
-                    {isUpdating ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                    {isUpdating ? <CricketLoader size="sm" /> : null}
                     Save Changes
                   </button>
                 </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, MapPin, Calendar, Trophy, ArrowRight, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, MapPin, Calendar, Trophy, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CricketLoader } from '../components/ui/CricketLoader';
 import { useNavigate } from 'react-router-dom';
 import api from '../utils/api';
 import { getTeamLogo } from '../utils/teamLogos';
@@ -183,7 +184,7 @@ export default function Matches() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[400px]">
         {loading ? (
           <div className="col-span-full flex flex-col items-center justify-center py-20 text-emerald-500">
-            <Loader2 className="w-10 h-10 animate-spin mb-4" />
+            <CricketLoader size="lg" className="mb-4" />
             <p className="text-slate-500 dark:text-slate-400 font-medium">Fetching Matches...</p>
           </div>
         ) : errorMsg ? (
