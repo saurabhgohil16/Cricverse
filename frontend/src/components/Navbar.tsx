@@ -226,7 +226,7 @@ export function Navbar() {
                               </div>
                               {item.detail && (
                                 <div className="text-xs text-slate-500 dark:text-slate-400 font-medium tracking-wide">
-                                  {item.type === 'player' ? (item.detail === 'Unknown Team' ? '' : getTeamShortId(item.detail).toUpperCase()) : item.detail}
+                                  {item.type === 'player' && item.detail === 'Unknown Team' ? '' : item.detail}
                                 </div>
                               )}
                             </div>
@@ -376,7 +376,7 @@ export function Navbar() {
                               <div className="p-1.5 rounded-md bg-slate-100 dark:bg-slate-600">{getIcon(item.type)}</div>
                               <div>
                                 <div className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{item.name}</div>
-                                {item.detail && <div className="text-xs text-slate-500">{item.type === 'player' && item.detail !== 'Unknown Team' ? getTeamShortId(item.detail).toUpperCase() : item.detail}</div>}
+                                {item.detail && <div className="text-xs text-slate-500">{item.type === 'player' && item.detail === 'Unknown Team' ? '' : item.detail}</div>}
                               </div>
                             </button>
                           ))}
