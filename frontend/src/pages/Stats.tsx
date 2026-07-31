@@ -313,7 +313,7 @@ export default function Stats() {
                 title={`Death Over Runs (Avg) ${season !== 'All' ? `(${season})` : ''}`} 
                 data={deathOvers?.map((d: any) => ({ ...d, team_id: d.team_id })) || []} 
                 xKey="team" 
-                yKey="avg_death_runs" 
+                yKey="avg_death_overs_runs" 
                 isLoading={deathLoading}
                 onChartClick={handleChartClick}
                 colorByTeam={true}
