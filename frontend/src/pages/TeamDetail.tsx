@@ -47,7 +47,7 @@ export default function TeamDetail() {
   return (
     <>
       {/* Team Logo Background */}
-      <div className="fixed top-0 right-0 h-screen w-full md:w-1/2 pointer-events-none z-0 flex justify-end opacity-20 dark:opacity-10">
+      <div className="fixed top-0 right-0 h-screen w-full md:w-1/2 pointer-events-none z-0 flex justify-end opacity-20 dark:opacity-10 overflow-hidden">
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -88,7 +88,7 @@ export default function TeamDetail() {
               <h1 className="text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100">{team.name}</h1>
               
               {team.titles > 0 && team.championship_years && (
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   {team.championship_years.map((year: string) => (
                     <div key={year} className="flex flex-col items-center justify-center p-1.5 px-2 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
                       <Trophy className="w-4 h-4 fill-yellow-500 text-yellow-500 drop-shadow-sm" />
@@ -104,29 +104,32 @@ export default function TeamDetail() {
       </div>
 
       {/* Filters & Captain */}
-      <div className="relative z-50 flex flex-wrap items-center justify-between gap-4 mb-2">
-        <div className="flex flex-wrap gap-4">
-          <CustomSelect 
-          value={season}
-          onChange={(val) => setSeason(val)}
-          icon={<Filter className="w-4 h-4" />}
-          className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border border-white/50 dark:border-slate-700/50 p-2 rounded-2xl shadow-sm min-w-[150px]"
-          options={[
-            { value: 'All', label: 'All Seasons' },
-            ...(seasons?.map((s: string) => ({ value: s, label: s })) || [])
-          ]}
-        />
-        
-        <CustomSelect 
-          value={venue}
-          onChange={(val) => setVenue(val)}
-          icon={<Map className="w-4 h-4" />}
-          className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border border-white/50 dark:border-slate-700/50 p-2 rounded-2xl shadow-sm max-w-[200px]"
-          options={[
-            { value: 'All', label: 'All Venues' },
-            ...(venues?.map((v: any) => ({ value: v.id, label: v.name })) || [])
-          ]}
-        />
+      <div className="relative z-50 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 w-full sm:w-auto">
+          <div className="w-full sm:w-auto">
+            <CustomSelect 
+            value={season}
+            onChange={(val) => setSeason(val)}
+            icon={<Filter className="w-4 h-4" />}
+            className="w-full bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border border-white/50 dark:border-slate-700/50 p-2 rounded-2xl shadow-sm sm:min-w-[150px]"
+            options={[
+              { value: 'All', label: 'All Seasons' },
+              ...(seasons?.map((s: string) => ({ value: s, label: s })) || [])
+            ]}
+          />
+          </div>
+          <div className="w-full sm:w-auto">
+            <CustomSelect 
+            value={venue}
+            onChange={(val) => setVenue(val)}
+            icon={<Map className="w-4 h-4" />}
+            className="w-full bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border border-white/50 dark:border-slate-700/50 p-2 rounded-2xl shadow-sm sm:max-w-[200px]"
+            options={[
+              { value: 'All', label: 'All Venues' },
+              ...(venues?.map((v: any) => ({ value: v.id, label: v.name })) || [])
+            ]}
+          />
+          </div>
         </div>
 
         {/* Current Captain Block */}
@@ -140,7 +143,7 @@ export default function TeamDetail() {
           );
           
           const CardContent = (
-            <GlassCard className={`flex items-center gap-3 px-5 py-3 ${captainPlayer ? 'hover:scale-105 transition-transform cursor-pointer group' : ''}`} noPadding>
+            <GlassCard className={`flex items-center gap-3 px-5 py-3 w-full sm:w-auto ${captainPlayer ? 'hover:scale-105 transition-transform cursor-pointer group' : ''}`} noPadding>
               <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
                 <Users className="w-5 h-5" />
               </div>
@@ -194,18 +197,18 @@ export default function TeamDetail() {
             <Home className="w-6 h-6 text-emerald-500" />
             <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100">Home Record</h3>
           </div>
-          <div className="flex justify-around text-center flex-1 items-center">
-            <div>
+          <div className="flex justify-around text-center flex-1 items-center gap-2 flex-wrap py-2">
+            <div className="min-w-[80px]">
               <p className="text-sm text-slate-500 mb-1">Matches</p>
-              <p className="text-4xl font-bold">{analysis?.home_matches || 0}</p>
+              <p className="text-3xl sm:text-4xl font-bold">{analysis?.home_matches || 0}</p>
             </div>
-            <div>
+            <div className="min-w-[80px]">
               <p className="text-sm text-slate-500 mb-1">Wins</p>
-              <p className="text-4xl font-bold text-emerald-500">{analysis?.home_wins || 0}</p>
+              <p className="text-3xl sm:text-4xl font-bold text-emerald-500">{analysis?.home_wins || 0}</p>
             </div>
-            <div>
+            <div className="min-w-[80px]">
               <p className="text-sm text-slate-500 mb-1">Win %</p>
-              <p className="text-4xl font-bold text-teal-500">
+              <p className="text-3xl sm:text-4xl font-bold text-teal-500">
                 {analysis?.home_matches ? Math.round((analysis.home_wins / analysis.home_matches) * 100) : 0}%
               </p>
             </div>
@@ -217,18 +220,18 @@ export default function TeamDetail() {
             <Map className="w-6 h-6 text-indigo-500" />
             <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100">Away Record</h3>
           </div>
-          <div className="flex justify-around text-center flex-1 items-center">
-            <div>
+          <div className="flex justify-around text-center flex-1 items-center gap-2 flex-wrap py-2">
+            <div className="min-w-[80px]">
               <p className="text-sm text-slate-500 mb-1">Matches</p>
-              <p className="text-4xl font-bold">{analysis?.away_matches || 0}</p>
+              <p className="text-3xl sm:text-4xl font-bold">{analysis?.away_matches || 0}</p>
             </div>
-            <div>
+            <div className="min-w-[80px]">
               <p className="text-sm text-slate-500 mb-1">Wins</p>
-              <p className="text-4xl font-bold text-emerald-500">{analysis?.away_wins || 0}</p>
+              <p className="text-3xl sm:text-4xl font-bold text-emerald-500">{analysis?.away_wins || 0}</p>
             </div>
-            <div>
+            <div className="min-w-[80px]">
               <p className="text-sm text-slate-500 mb-1">Win %</p>
-              <p className="text-4xl font-bold text-teal-500">
+              <p className="text-3xl sm:text-4xl font-bold text-teal-500">
                 {analysis?.away_matches ? Math.round((analysis.away_wins / analysis.away_matches) * 100) : 0}%
               </p>
             </div>
