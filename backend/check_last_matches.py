@@ -1,7 +1,8 @@
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 import pandas as pd
 
-conn = sqlite3.connect('data/processed/ipl.db')
+conn = engine.connect()
 
 for season in ['2008', '2010', '2011', '2023', '2024']:
     print(f"\n--- Season {season} ---")

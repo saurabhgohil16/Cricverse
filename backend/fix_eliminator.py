@@ -47,16 +47,16 @@ with engine.begin() as conn:
         for ball in range(start_ball, 7):
             if over == 5 and ball == 1:
                 runs = 3
-                is_wicket = 0
+                is_wicket = False
                 batter = batter1
             elif over == 5 and ball == 2:
                 runs = 0
-                is_wicket = 1
+                is_wicket = True
                 batter = batter1
                 batter1 = random.choice([p for p in rr_players if p not in [batter1, batter2]])
             else:
                 runs = random.choice([0, 1, 1, 2, 4, 6])
-                is_wicket = 1 if random.random() < 0.05 else 0
+                is_wicket = True if random.random() < 0.05 else False
                 batter = batter1 if random.random() < 0.5 else batter2
                 if is_wicket:
                     runs = 0

@@ -1,7 +1,8 @@
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 import pandas as pd
 
-conn = sqlite3.connect('data/processed/ipl.db')
+conn = engine.connect()
 
 matches = pd.read_sql("SELECT * FROM matches WHERE season='2026' AND match_type='Eliminator'", conn)
 print("Eliminator Match:")

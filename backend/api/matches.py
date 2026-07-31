@@ -47,11 +47,11 @@ def list_matches(
         )""")
         params['search'] = f"%{search}%"
         
-    if season and season != 'All':
+    if season and season.lower() not in ['all', 'none', 'null']:
         where_clauses.append("m.season = :season")
         params['season'] = season
         
-    if team and team != 'All':
+    if team and team.lower() not in ['all', 'none', 'null']:
         team_aliases = {
             "Delhi Capitals": ["Delhi Capitals", "Delhi Daredevils"],
             "Punjab Kings": ["Punjab Kings", "Kings XI Punjab"],
@@ -70,15 +70,15 @@ def list_matches(
             where_clauses.append("(t1.name = :team OR t2.name = :team)")
             params['team'] = team
         
-    if venue and venue != 'All':
+    if venue and venue.lower() not in ['all', 'none', 'null']:
         where_clauses.append("v.name = :venue")
         params['venue'] = venue
         
-    if city and city != 'All':
+    if city and city.lower() not in ['all', 'none', 'null']:
         where_clauses.append("v.city = :city")
         params['city'] = city
         
-    if match_type and match_type != 'All':
+    if match_type and match_type.lower() not in ['all', 'none', 'null']:
         if match_type == 'League Matches':
             where_clauses.append("m.match_type = 'T20'")
         elif match_type == 'Playoffs':
@@ -118,7 +118,7 @@ def list_matches(
         base_query += " JOIN MaxMatchScores ms ON m.id = ms.match_id "
         if sort_by == "Lowest Score":
             where_clauses.append("m.winner_id IS NOT NULL")
-            where_clauses.append("m.dls_applied = 0")
+            where_clauses.append("m.dls_applied = false")
             order_str = " ORDER BY ms.lowest_score ASC "
         else:
             order_str = " ORDER BY ms.highest_score DESC "
@@ -155,7 +155,7 @@ def list_matches(
             match_ids_str = ",".join(f"'{mid}'" for mid in match_ids)
             
             scores_query = f"""
-                SELECT match_id, inning, SUM(total_runs) as runs, SUM(is_wicket) as wickets 
+                SELECT match_id, inning, SUM(total_runs) as runs, SUM(CASE WHEN is_wicket = true THEN 1 ELSE 0 END) as wickets 
                 FROM deliveries 
                 WHERE match_id IN ({match_ids_str}) 
                 GROUP BY match_id, inning
@@ -255,7 +255,7 @@ def get_match_scorecard(match_id: UUID, db: Session = Depends(get_db)):
         COUNT(CASE WHEN d.is_wides = 0 THEN 1 END) as balls,
         SUM(CASE WHEN d.batter_runs = 4 THEN 1 ELSE 0 END) as fours,
         SUM(CASE WHEN d.batter_runs = 6 THEN 1 ELSE 0 END) as sixes,
-        MAX(CASE WHEN d.is_wicket = 1 AND d.player_dismissed_id = p.id THEN d.dismissal_kind ELSE NULL END) as dismissal
+        MAX(CASE WHEN d.is_wicket = true AND d.player_dismissed_id = p.id THEN d.dismissal_kind ELSE NULL END) as dismissal
     FROM deliveries d
     JOIN players p ON d.batter_id = p.id
     JOIN teams t ON d.batting_team_id = t.id
@@ -273,7 +273,7 @@ def get_match_scorecard(match_id: UUID, db: Session = Depends(get_db)):
         p.name as bowler,
         COUNT(CASE WHEN d.is_wides = 0 AND d.is_noballs = 0 THEN 1 END) as legal_balls,
         SUM(d.total_runs) as runs_conceded,
-        SUM(CASE WHEN d.is_wicket = 1 AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
+        SUM(CASE WHEN d.is_wicket = true AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
         SUM(d.is_wides) as wides,
         SUM(d.is_noballs) as noballs
     FROM deliveries d
@@ -349,7 +349,7 @@ def get_match_scorecard(match_id: UUID, db: Session = Depends(get_db)):
         for _, row in idf.iterrows():
             score += row['total_runs']
             extras += row['extra_runs']
-            if row['is_wicket'] == 1:
+            if row['is_wicket']:
                 wickets += 1
                 fow[inning].append({
                     'score': int(score),
@@ -385,7 +385,7 @@ def get_match_timeline(match_id: UUID, db: Session = Depends(get_db)):
         inning,
         over,
         SUM(total_runs) as runs,
-        SUM(CASE WHEN is_wicket = 1 THEN 1 ELSE 0 END) as wickets
+        SUM(CASE WHEN is_wicket = true THEN 1 ELSE 0 END) as wickets
     FROM deliveries
     WHERE match_id = :match_id
     GROUP BY inning, over

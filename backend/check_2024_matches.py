@@ -1,7 +1,8 @@
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 import pandas as pd
 
-conn = sqlite3.connect('data/processed/ipl.db')
+conn = engine.connect()
 matches_2024 = pd.read_sql_query("SELECT id, cricsheet_id, date, team1_id, team2_id, venue_id FROM matches WHERE season = '2024' ORDER BY date", conn)
 print(f"Total 2024 matches: {len(matches_2024)}")
 

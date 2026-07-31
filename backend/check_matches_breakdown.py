@@ -1,8 +1,9 @@
 
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 import pandas as pd
 
-conn = sqlite3.connect('data/processed/ipl.db')
+conn = engine.connect()
 matches = pd.read_sql_query("SELECT season, COUNT(*) as actual_count FROM matches GROUP BY season ORDER BY season", conn)
 
 expected = {

@@ -1,6 +1,7 @@
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 db_path = 'data/processed/ipl.db'
-conn = sqlite3.connect(db_path)
+conn = engine.connect()
 cursor = conn.cursor()
 cursor.execute("UPDATE matches SET season = strftime('%Y', date)")
 conn.commit()

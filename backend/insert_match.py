@@ -1,9 +1,9 @@
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 import pandas as pd
 import uuid
 
-conn = sqlite3.connect('data/processed/ipl.db')
-cursor = conn.cursor()
+conn = engine.connect()
 
 match_id = uuid.uuid4().hex
 
@@ -16,14 +16,14 @@ bowler_id = 'd6ca8b12ecbe4d13a6004087038fe1b8' # TM Head
 non_striker_id = '1e7737e2782c446aad882fc5edf17b08' # DJ Hooda
 
 # Insert Match
-match_data = (
-    match_id, '1535499', '2026', '2026-05-27', 'Eliminator', venue_id,
-    team_rr, team_srh, team_rr, 'bat', team_rr, 15, None, vaibhav_id
-)
-cursor.execute("""
+match_dict = {
+    "p1": match_id, "p2": '1535499', "p3": '2026', "p4": '2026-05-27', "p5": 'Eliminator', "p6": venue_id,
+    "p7": team_rr, "p8": team_srh, "p9": team_rr, "p10": 'bat', "p11": team_rr, "p12": 15, "p13": None, "p14": vaibhav_id
+}
+conn.execute(text("""
     INSERT INTO matches (id, cricsheet_id, season, date, match_type, venue_id, team1_id, team2_id, toss_winner_id, toss_decision, winner_id, win_by_runs, win_by_wickets, player_of_match_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-""", match_data)
+    VALUES (:p1, :p2, :p3, :p4, :p5, :p6, :p7, :p8, :p9, :p10, :p11, :p12, :p13, :p14)
+"""), match_dict)
 
 # Insert deliveries for Vaibhav
 # 29 balls, 97 runs: 10 sixes(60), 8 fours(32), 5 singles(5), 6 dots(0). Total = 29 balls, 97 runs.
@@ -35,25 +35,26 @@ ball = 1
 
 for run in runs_sequence:
     del_id = uuid.uuid4().hex
-    deliveries_data.append((
-        del_id, match_id, 1, team_rr, team_srh, over, ball,
-        vaibhav_id, bowler_id, non_striker_id,
-        run, 0, run, 0, 0, 0, 0, 0, 0, None, None, None
-    ))
+    deliveries_data.append({
+        "p1": del_id, "p2": match_id, "p3": 1, "p4": team_rr, "p5": team_srh, "p6": over, "p7": ball,
+        "p8": vaibhav_id, "p9": bowler_id, "p10": non_striker_id,
+        "p11": run, "p12": 0, "p13": run, "p14": 0, "p15": 0, "p16": 0, "p17": 0, "p18": 0, "p19": 0, 
+        "p20": None, "p21": None, "p22": None
+    })
     
     ball += 1
     if ball > 6:
         ball = 1
         over += 1
 
-cursor.executemany("""
+conn.execute(text("""
     INSERT INTO deliveries (
         id, match_id, inning, batting_team_id, bowling_team_id, over, ball,
         batter_id, bowler_id, non_striker_id, batter_runs, extra_runs, total_runs,
         is_wides, is_noballs, is_byes, is_legbyes, is_penalty, is_wicket,
         dismissal_kind, player_dismissed_id, fielder_id
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-""", deliveries_data)
+    ) VALUES (:p1, :p2, :p3, :p4, :p5, :p6, :p7, :p8, :p9, :p10, :p11, :p12, :p13, :p14, :p15, :p16, :p17, :p18, :p19, :p20, :p21, :p22)
+"""), deliveries_data)
 
 conn.commit()
 print("Successfully inserted match and deliveries!")

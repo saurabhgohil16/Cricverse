@@ -1,6 +1,7 @@
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 
-conn = sqlite3.connect('data/processed/ipl.db')
+conn = engine.connect()
 cursor = conn.cursor()
 
 # Qualifier 2

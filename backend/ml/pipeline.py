@@ -1,5 +1,6 @@
 import os
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 import pandas as pd
 import numpy as np
 import joblib
@@ -17,7 +18,7 @@ MODEL_PATH = os.path.join(BASE_DIR, "ml", "model.pkl")
 
 def load_data():
     print("Loading data from database...")
-    conn = sqlite3.connect(DB_PATH)
+    conn = engine.connect()
     
     query = """
     SELECT 

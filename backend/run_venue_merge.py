@@ -1,4 +1,5 @@
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 import time
 
 VENUE_MAPPING = {

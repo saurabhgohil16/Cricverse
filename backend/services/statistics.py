@@ -29,7 +29,7 @@ class StatisticsService:
                 Team.id, Team.name, func.count(Match.id).label("wins")
             ).join(Match, Match.winner_id == Team.id)
             
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query = query.filter(Match.season == season)
                 
             results = query.group_by(Team.id).order_by(desc("wins")).all()
@@ -49,7 +49,7 @@ class StatisticsService:
             """
             season_cond = ""
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " WHERE m.season = :season "
                 season_cond = " AND m2.season = :season "
                 params["season"] = season
@@ -72,7 +72,7 @@ class StatisticsService:
         def compute():
             query = """
             SELECT p.id as player_id, p.name as player, 
-                   SUM(CASE WHEN d.is_wicket = 1 AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
+                   SUM(CASE WHEN d.is_wicket = true AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
                    (SELECT t.name FROM deliveries d2 JOIN matches m2 ON d2.match_id = m2.id JOIN teams t ON d2.bowling_team_id = t.id
                     WHERE d2.bowler_id = p.id {season_cond} 
                     ORDER BY m2.date DESC LIMIT 1) as team
@@ -82,7 +82,7 @@ class StatisticsService:
             """
             season_cond = ""
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " WHERE m.season = :season "
                 season_cond = " AND m2.season = :season "
                 params["season"] = season
@@ -116,7 +116,7 @@ class StatisticsService:
             """
             
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " WHERE m.season = :season "
                 params["season"] = season
                 
@@ -144,7 +144,7 @@ class StatisticsService:
             """
             
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " WHERE m.season = :season "
                 params["season"] = season
                 
@@ -172,7 +172,7 @@ class StatisticsService:
             """
             
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " WHERE m.season = :season "
                 params["season"] = season
                 
@@ -191,7 +191,7 @@ class StatisticsService:
     def get_lowest_economy(self, season: str = None):
         def compute():
             # Filter minimum balls and wickets based on season vs all-time career
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 min_balls = 120  # 20 overs per season
                 min_wickets = 10
             else:
@@ -202,7 +202,7 @@ class StatisticsService:
             SELECT p.id as player_id, p.name as player, t.name as team, 
                    SUM(d.batter_runs + d.is_wides + d.is_noballs) as runs_conceded,
                    SUM(CASE WHEN d.is_wides = 0 AND d.is_noballs = 0 THEN 1 ELSE 0 END) as legal_balls,
-                   SUM(CASE WHEN d.is_wicket = 1 AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets
+                   SUM(CASE WHEN d.is_wicket = true AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets
             FROM deliveries d
             JOIN matches m ON d.match_id = m.id
             JOIN players p ON d.bowler_id = p.id
@@ -210,13 +210,14 @@ class StatisticsService:
             """
             
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " WHERE m.season = :season "
                 params["season"] = season
                 
             query += f"""
             GROUP BY p.id, p.name, t.name
-            HAVING legal_balls >= {min_balls} AND wickets >= {min_wickets}
+            HAVING SUM(CASE WHEN d.is_wides = 0 AND d.is_noballs = 0 THEN 1 ELSE 0 END) >= {min_balls} 
+               AND SUM(CASE WHEN d.is_wicket = true AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) >= {min_wickets}
             """
             from sqlalchemy import text
             with self.db.connection() as conn:
@@ -233,7 +234,7 @@ class StatisticsService:
 
     def get_orange_cap_winners(self, season: str = None):
         def compute():
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query = """
                 SELECT p.id as player_id, p.name, t.name as team, SUM(d.batter_runs) as total_runs,
                        ROUND((SUM(d.batter_runs) * 100.0 / NULLIF(COUNT(d.match_id), 0)), 2) as strike_rate
@@ -275,10 +276,10 @@ class StatisticsService:
 
     def get_purple_cap_winners(self, season: str = None):
         def compute():
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query = """
                 SELECT p.id as player_id, p.name, t.name as team, 
-                       SUM(CASE WHEN d.is_wicket = 1 AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as total_wickets,
+                       SUM(CASE WHEN d.is_wicket = true AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as total_wickets,
                        ROUND((SUM(d.batter_runs + d.is_wides + d.is_noballs) / (SUM(CASE WHEN d.is_wides = 0 AND d.is_noballs = 0 THEN 1 ELSE 0 END) / 6.0)), 2) as economy
                 FROM deliveries d
                 JOIN players p ON d.bowler_id = p.id
@@ -294,9 +295,9 @@ class StatisticsService:
                 query = """
                 WITH SeasonStats AS (
                     SELECT m.season, p.id as player_id, p.name, t.name as team, 
-                           SUM(CASE WHEN d.is_wicket = 1 AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as total_wickets,
+                           SUM(CASE WHEN d.is_wicket = true AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as total_wickets,
                            (SUM(d.batter_runs + d.is_wides + d.is_noballs) / NULLIF((SUM(CASE WHEN d.is_wides = 0 AND d.is_noballs = 0 THEN 1 ELSE 0 END) / 6.0), 0)) as economy,
-                           ROW_NUMBER() OVER(PARTITION BY m.season ORDER BY SUM(CASE WHEN d.is_wicket = 1 AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) DESC, (SUM(d.batter_runs + d.is_wides + d.is_noballs) / NULLIF((SUM(CASE WHEN d.is_wides = 0 AND d.is_noballs = 0 THEN 1 ELSE 0 END) / 6.0), 0)) ASC) as rn
+                           ROW_NUMBER() OVER(PARTITION BY m.season ORDER BY SUM(CASE WHEN d.is_wicket = true AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) DESC, (SUM(d.batter_runs + d.is_wides + d.is_noballs) / NULLIF((SUM(CASE WHEN d.is_wides = 0 AND d.is_noballs = 0 THEN 1 ELSE 0 END) / 6.0), 0)) ASC) as rn
                     FROM deliveries d
                     JOIN players p ON d.bowler_id = p.id
                     JOIN matches m ON d.match_id = m.id
@@ -335,7 +336,7 @@ class StatisticsService:
             """
             
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " WHERE m.season = :season "
                 params["season"] = season
                 
@@ -387,7 +388,7 @@ class StatisticsService:
             """
             
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " , FilteredScores AS ( SELECT * FROM MatchScores WHERE season = :season ) "
                 params["season"] = season
                 source_table = "FilteredScores"
@@ -435,14 +436,14 @@ class StatisticsService:
             query = """
             SELECT t.id as team_id, t.name as team, AVG(runs) as avg_powerplay_runs, AVG(wickets) as avg_powerplay_wickets
             FROM (
-                SELECT d.match_id, d.batting_team_id, SUM(d.total_runs) as runs, SUM(CASE WHEN d.is_wicket = 1 THEN 1 ELSE 0 END) as wickets
+                SELECT d.match_id, d.batting_team_id, SUM(d.total_runs) as runs, SUM(CASE WHEN d.is_wicket = true THEN 1 ELSE 0 END) as wickets
                 FROM deliveries d
                 JOIN matches m ON d.match_id = m.id
                 WHERE d.over < 6
             """
             
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " AND m.season = :season "
                 params["season"] = season
                 
@@ -463,16 +464,16 @@ class StatisticsService:
         def compute():
             # Average runs and wickets in overs 16-19 (death overs)
             query = """
-            SELECT t.id as team_id, t.name as team, AVG(runs) as avg_death_runs, AVG(wickets) as avg_death_wickets
+            SELECT t.id as team_id, t.name as team, AVG(runs) as avg_death_overs_runs, AVG(wickets) as avg_death_overs_wickets
             FROM (
-                SELECT d.match_id, d.batting_team_id, SUM(d.total_runs) as runs, SUM(CASE WHEN d.is_wicket = 1 THEN 1 ELSE 0 END) as wickets
+                SELECT d.match_id, d.batting_team_id, SUM(d.total_runs) as runs, SUM(CASE WHEN d.is_wicket = true THEN 1 ELSE 0 END) as wickets
                 FROM deliveries d
                 JOIN matches m ON d.match_id = m.id
                 WHERE d.over >= 16
             """
             
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " AND m.season = :season "
                 params["season"] = season
                 
@@ -501,7 +502,7 @@ class StatisticsService:
             """
             
             params = {}
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query += " WHERE m.season = :season "
                 params["season"] = season
                 
@@ -594,11 +595,11 @@ class StatisticsService:
             '''
             params = {"team_id": str(team_id).replace("-", "")}
             
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 query_str += " AND m.season = :season"
                 params["season"] = season
                 
-            if venue_id and venue_id != 'All':
+            if venue_id and venue_id.lower() not in ['all', 'none', 'null']:
                 query_str += " AND m.venue_id = :venue_id"
                 params["venue_id"] = str(venue_id).replace("-", "")
                 
@@ -613,9 +614,9 @@ class StatisticsService:
                 WHERE (m.team1_id = :team_id OR m.team2_id = :team_id) 
                   AND d.batting_team_id = :team_id
                 '''
-                if season and season != 'All':
+                if season and season.lower() not in ['all', 'none', 'null']:
                     trend_query += " AND m.season = :season"
-                if venue_id and venue_id != 'All':
+                if venue_id and venue_id.lower() not in ['all', 'none', 'null']:
                     trend_query += " AND m.venue_id = :venue_id"
                     
                 trend_query += " GROUP BY m.id, m.season, m.date, m.winner_id ORDER BY m.date"
@@ -657,7 +658,7 @@ class StatisticsService:
             SELECT 
                 SUM(d.batter_runs) as total_runs,
                 COUNT(CASE WHEN d.is_wides = 0 THEN 1 END) as balls_faced,
-                SUM(CASE WHEN d.is_wicket = 1 AND d.player_dismissed_id = :player_id THEN 1 ELSE 0 END) as dismissals,
+                SUM(CASE WHEN d.is_wicket = true AND d.player_dismissed_id = :player_id THEN 1 ELSE 0 END) as dismissals,
                 MAX(match_runs) as highest_score
             FROM deliveries d
             JOIN matches m ON d.match_id = m.id
@@ -669,21 +670,21 @@ class StatisticsService:
             WHERE d.batter_id = :player_id
             '''
             
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 bat_query += " AND m.season = :season"
                 params["season"] = season
                 
             # 2. Bowling Stats
             bowl_query = '''
             SELECT 
-                SUM(CASE WHEN d.is_wicket = 1 AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as total_wickets,
+                SUM(CASE WHEN d.is_wicket = true AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as total_wickets,
                 SUM(d.total_runs) as runs_conceded,
                 COUNT(CASE WHEN d.is_wides = 0 AND d.is_noballs = 0 THEN 1 END) as legal_balls_bowled
             FROM deliveries d
             JOIN matches m ON d.match_id = m.id
             WHERE d.bowler_id = :player_id
             '''
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 bowl_query += " AND m.season = :season"
                 
             # 3. Trend Data
@@ -697,7 +698,7 @@ class StatisticsService:
             JOIN teams t ON d.batting_team_id = t.id
             WHERE d.batter_id = :player_id
             '''
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 trend_query += " AND m.season = :season"
             trend_query += " GROUP BY m.id, m.date, m.season, t.name ORDER BY m.date"
 
@@ -705,7 +706,7 @@ class StatisticsService:
             bowl_trend_query = """
             SELECT 
                 m.date, m.season, t.name as team_name,
-                SUM(CASE WHEN d.is_wicket = 1 AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
+                SUM(CASE WHEN d.is_wicket = true AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
                 SUM(d.total_runs) as runs_conceded,
                 COUNT(CASE WHEN d.is_wides = 0 AND d.is_noballs = 0 THEN 1 END) as legal_balls
             FROM deliveries d
@@ -713,7 +714,7 @@ class StatisticsService:
             JOIN teams t ON d.bowling_team_id = t.id
             WHERE d.bowler_id = :player_id
             """
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 bowl_trend_query += " AND m.season = :season"
             bowl_trend_query += " GROUP BY m.id, m.date, m.season, t.name ORDER BY m.date"
 
@@ -834,7 +835,7 @@ class StatisticsService:
             WHERE m.venue_id = :venue_id
             '''
             
-            if season and season != 'All':
+            if season and season.lower() not in ['all', 'none', 'null']:
                 basic_query += " AND season = :season"
                 score_query += " AND m.season = :season"
                 params["season"] = season

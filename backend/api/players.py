@@ -46,7 +46,7 @@ def get_players(
         ),
         Bowling AS (
             SELECT bowler_id as player_id, 
-                   SUM(CASE WHEN is_wicket=1 AND dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
+                   SUM(CASE WHEN is_wicket = true AND dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
                    COUNT(match_id) as balls_bowled
             FROM deliveries GROUP BY bowler_id
         ),
@@ -84,16 +84,16 @@ def get_players(
         where_conditions.append("p.name LIKE :name")
         sql_params["name"] = f"%{name}%"
         
-    if team_id and team_id != 'All':
+    if team_id and team_id.lower() not in ['all', 'none', 'null']:
         where_conditions.append("p.id IN (SELECT player_id FROM TeamFilter)")
         sql_params["team_id"] = team_id.replace('-', '')
     else:
-        sql_params["team_id"] = "none"
+        sql_params["team_id"] = None
         
     where_clause = "WHERE " + " AND ".join(where_conditions) if where_conditions else ""
     
     role_filter_clause = ""
-    if role and role != 'All Roles':
+    if role and role.lower() not in ['all roles', 'none', 'null', 'all']:
         role_filter_clause = "WHERE role = :role"
         sql_params["role"] = role
         
@@ -158,7 +158,7 @@ def get_player(player_id: UUID, db: Session = Depends(get_db)):
             WHERE batter_id = :player_id
         ),
         Bowling AS (
-            SELECT SUM(CASE WHEN is_wicket=1 AND dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
+            SELECT SUM(CASE WHEN is_wicket = true AND dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') THEN 1 ELSE 0 END) as wickets,
                    COUNT(match_id) as balls_bowled
             FROM deliveries
             WHERE bowler_id = :player_id

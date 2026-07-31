@@ -1,9 +1,10 @@
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 import pandas as pd
 pd.set_option('display.max_columns', None)
 pd.set_option('display.width', 1000)
 
-conn = sqlite3.connect('data/processed/ipl.db')
+conn = engine.connect()
 q = """
 SELECT batter_id, (SELECT name FROM players WHERE id=batter_id) as name, SUM(total_runs), COUNT(id) 
 FROM deliveries 

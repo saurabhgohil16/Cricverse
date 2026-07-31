@@ -16,7 +16,7 @@ def _get_dashboard_stats(db: Session, season: str = None):
     match_query = db.query(func.count(Match.id))
     
     # If a season is provided, filter matches by season
-    if season and season != "All":
+    if season and season.lower() not in ['all', 'none', 'null']:
         match_query = match_query.filter(Match.season == season)
         # For teams, players, venues, we should ideally join with Match to filter by season,
         # but for simplicity we can just return the global counts for Teams/Players/Venues, 

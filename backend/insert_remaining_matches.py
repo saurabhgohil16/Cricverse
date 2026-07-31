@@ -1,9 +1,9 @@
-import sqlite3
+from database.config import engine
+from sqlalchemy import text
 import pandas as pd
 import uuid
 
-conn = sqlite3.connect('data/processed/ipl.db')
-cursor = conn.cursor()
+conn = engine.connect()
 
 # Get team IDs
 teams = pd.read_sql_query("SELECT id, name FROM teams", conn)
@@ -44,10 +44,14 @@ for m in missing_matches:
     m_id = uuid.uuid4().hex
     
     try:
-        cursor.execute('''
+        m_dict = {
+            "p1": m_id, "p2": m['cricsheet_id'], "p3": m['season'], "p4": m['date'], "p5": 'T20', 
+            "p6": venue_id, "p7": team1_id, "p8": team2_id, "p9": None, "p10": 0, "p11": 0, "p12": None
+        }
+        conn.execute(text('''
             INSERT INTO matches (id, cricsheet_id, season, date, match_type, venue_id, team1_id, team2_id, winner_id, win_by_runs, win_by_wickets, player_of_match_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (m_id, m['cricsheet_id'], m['season'], m['date'], 'T20', venue_id, team1_id, team2_id, None, 0, 0, None))
+            VALUES (:p1, :p2, :p3, :p4, :p5, :p6, :p7, :p8, :p9, :p10, :p11, :p12)
+        '''), m_dict)
         inserted_count += 1
     except Exception as e:
         print(f"Error inserting {m['date']}: {e}")
@@ -55,7 +59,7 @@ for m in missing_matches:
 conn.commit()
 print(f"Successfully inserted {inserted_count} remaining abandoned matches.")
 
-cursor.execute("SELECT COUNT(*) FROM matches")
-print(f"New total matches in DB: {cursor.fetchone()[0]}")
+result = conn.execute(text("SELECT COUNT(*) FROM matches"))
+print(f"New total matches in DB: {result.fetchone()[0]}")
 
 conn.close()
