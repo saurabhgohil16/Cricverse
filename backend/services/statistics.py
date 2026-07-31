@@ -479,10 +479,10 @@ class StatisticsService:
                 
             query += """
                 GROUP BY d.match_id, d.batting_team_id
-            ) AS do
-            JOIN teams t ON do.batting_team_id = t.id
+            ) AS ds
+            JOIN teams t ON ds.batting_team_id = t.id
             GROUP BY t.id, t.name
-            ORDER BY avg_death_runs DESC
+            ORDER BY avg_death_overs_runs DESC
             """
             from sqlalchemy import text
             with self.db.connection() as conn:
