@@ -214,7 +214,7 @@ export function Navbar() {
                         {results.map((item, idx) => (
                           <button
                             key={idx}
-                            onClick={() => handleSelect(item)}
+                            onMouseDown={() => handleSelect(item)}
                             className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left w-full group"
                           >
                             <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 group-hover:scale-110 transition-transform">
@@ -376,7 +376,7 @@ export function Navbar() {
                       ) : results.length > 0 ? (
                         <div className="flex flex-col gap-1">
                           {results.map((item, idx) => (
-                            <button key={idx} onClick={() => { handleSelect(item); setShowMobileMenu(false); }} className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 text-left w-full">
+                            <button key={idx} onMouseDown={() => { handleSelect(item); setShowMobileMenu(false); }} className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 text-left w-full">
                               <div className="p-1.5 rounded-md bg-slate-100 dark:bg-slate-600">{getIcon(item.type)}</div>
                               <div>
                                 <div className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{item.name}</div>
