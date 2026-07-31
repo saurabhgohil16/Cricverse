@@ -315,6 +315,10 @@ export function Navbar() {
         </div>
       </div>
 
+    </motion.header>
+
+    {/* Mobile Menu - Portaled to document.body to avoid transform/fixed positioning conflicts */}
+    {typeof document !== 'undefined' && createPortal(
       <AnimatePresence>
         {showMobileMenu && (
           <div className="fixed inset-0 z-[100] md:hidden">
@@ -409,8 +413,9 @@ export function Navbar() {
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
-    </motion.header>
+      </AnimatePresence>,
+      document.body
+    )}
     {/* Settings Modal - Portaled to document.body to avoid transform/fixed positioning conflicts */}
     {typeof document !== 'undefined' && createPortal(
       <AnimatePresence>
